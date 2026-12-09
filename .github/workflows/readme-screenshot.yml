@@ -1,0 +1,72 @@
+name: Capture Trade Map README screenshot
+
+on:
+  push:
+    paths:
+      - ".github/workflows/readme-screenshot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: btc-trade-map-screenshot
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Trade Map dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[viz]"
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Start the real Trade Map application
+        run: |
+          nohup python scripts/trade_map_app.py > /tmp/trade-map.log 2>&1 &
+          echo $! > /tmp/trade-map.pid
+          for i in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:8572/_stcore/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:8572/_stcore/health
+      - name: Capture the running Streamlit interface
+        run: python scripts/capture_page.py http://127.0.0.1:8572 docs/screenshots/trade-map.png
+      - name: Embed screenshot in README
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("README.md")
+          s = p.read_text(encoding="utf-8")
+          block = """## Trade Map preview
+
+          This screenshot is captured from the running Trade Map viewer. When no local run artifacts are present, the interface labels its generated replay as illustrative.
+
+          ![Trade Map GUI showing the market chart, trade overlays, and decision analysis](docs/screenshots/trade-map.png)
+
+          """
+          if "docs/screenshots/trade-map.png" not in s:
+              marker = "## Trade Map GUI"
+              if marker not in s:
+                  raise SystemExit("Trade Map README section not found")
+              s = s.replace(marker, block + marker, 1)
+              p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit screenshot and README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/trade-map.png README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs: add Trade Map application screenshot"
+          git push
