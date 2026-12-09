@@ -222,6 +222,11 @@ fail in live markets. Never deploy capital you cannot afford to lose.
 Live mode requires explicit double confirmation and is guarded by a
 kill switch (`data/control/EMERGENCY_STOP`) plus persisted circuit breakers.
 
+## Project governance
+
+- [Contributing guidelines](CONTRIBUTING.md)
+- [Security policy and private vulnerability reporting](SECURITY.md)
+
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) — conventional commits,
