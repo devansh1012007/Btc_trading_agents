@@ -232,3 +232,11 @@ kill switch (`data/control/EMERGENCY_STOP`) plus persisted circuit breakers.
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) — conventional commits,
 `make check` before any PR, and the hard rules (pipeline order, no
 look-ahead, no auto-promotion) are enforced in review and CI.
+
+## Repository metadata, releases, and deployment
+
+- [GitHub About description and topic tags](.github/REPOSITORY_METADATA.md)
+- [Release process](RELEASE.md) · [Changelog](CHANGELOG.md)
+- [Deployment guide](DEPLOYMENT.md)
+- [CI workflow](.github/workflows/)
+- [Dependency update automation](.github/dependabot.yml)
