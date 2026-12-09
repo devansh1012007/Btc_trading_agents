@@ -178,6 +178,12 @@ docs/                      design-decisions/ (ADRs), explain/ (deep dives),
 data/                      gitignored: raw/, models/, logs/, reports/, registry.db
 ```
 
+## Trade Map preview
+
+This screenshot is captured from the running Trade Map viewer. When no local run artifacts are present, the interface labels its generated replay as illustrative.
+
+![Trade Map GUI showing the market chart, trade overlays, and decision analysis](docs/screenshots/trade-map.png)
+
 ## Trade Map GUI
 
 An interactive view of **exactly where the system took trades, and why** —
