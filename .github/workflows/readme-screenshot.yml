@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/readme-screenshot.yml"
+      - "scripts/capture_trade_map_gallery.py"
   workflow_dispatch:
 
 permissions:
@@ -40,33 +41,50 @@ jobs:
             sleep 2
           done
           curl --fail http://127.0.0.1:8572/_stcore/health
-      - name: Capture the running Streamlit interface
-        run: python scripts/capture_page.py http://127.0.0.1:8572 docs/screenshots/trade-map.png
-      - name: Embed screenshot in README
+      - name: Capture the running Trade Map interface and analysis tabs
+        run: python scripts/capture_trade_map_gallery.py http://127.0.0.1:8572 docs/screenshots
+      - name: Embed the Trade Map screenshot gallery in README
         run: |
           python - <<'PY'
           from pathlib import Path
           p = Path("README.md")
           s = p.read_text(encoding="utf-8")
+          start = s.find("## Trade Map preview")
+          end = s.find("\\n## Trade Map GUI", start)
+          if start < 0 or end < 0:
+              raise SystemExit("Trade Map preview section boundaries not found")
           block = """## Trade Map preview
 
-          This screenshot is captured from the running Trade Map viewer. When no local run artifacts are present, the interface labels its generated replay as illustrative.
+          Captured from the running Streamlit application using its deterministic BTC/USDT synthetic replay (seed 42). **Prices and any generated trades are illustrative demo data, not live-market observations or performance claims.** The viewer is read-only and does not place orders.
 
-          ![Trade Map GUI showing the market chart, trade overlays, and decision analysis](docs/screenshots/trade-map.png)
+          ### Market structure and trade overlays
+
+          ![Trade Map market structure, regime overlays, and trade markers](docs/screenshots/trade-map-overview.png)
+
+          ### Decision pipeline and stage funnel
+
+          ![Trade Map decision timeline and stage funnel](docs/screenshots/trade-map-decisions.png)
+
+          ### Equity analysis
+
+          ![Trade Map illustrative equity analysis](docs/screenshots/trade-map-equity.png)
+
+          ### Trade journal
+
+          ![Trade Map illustrative trade journal](docs/screenshots/trade-map-trades.png)
 
           """
-          if "docs/screenshots/trade-map.png" not in s:
-              marker = "## Trade Map GUI"
-              if marker not in s:
-                  raise SystemExit("Trade Map README section not found")
-              s = s.replace(marker, block + marker, 1)
-              p.write_text(s, encoding="utf-8")
+          p.write_text(s[:start] + block + s[end:], encoding="utf-8")
           PY
       - name: Commit screenshot and README
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots/trade-map.png README.md
+          git add README.md \\
+            docs/screenshots/trade-map-overview.png \\
+            docs/screenshots/trade-map-decisions.png \\
+            docs/screenshots/trade-map-equity.png \\
+            docs/screenshots/trade-map-trades.png
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "docs: add Trade Map application screenshot"
+          git commit -m "docs: add Trade Map screenshot gallery"
           git push
