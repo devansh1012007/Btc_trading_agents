@@ -180,9 +180,24 @@ data/                      gitignored: raw/, models/, logs/, reports/, registry.
 
 ## Trade Map preview
 
-This screenshot is captured from the running Trade Map viewer. When no local run artifacts are present, the interface labels its generated replay as illustrative.
+Captured from the running Streamlit application using its deterministic BTC/USDT synthetic replay (seed 42). **Prices and any generated trades are illustrative demo data, not live-market observations or performance claims.** The viewer is read-only and does not place orders.
 
-![Trade Map GUI showing the market chart, trade overlays, and decision analysis](docs/screenshots/trade-map.png)
+### Market structure and trade overlays
+
+![Trade Map market structure, regime overlays, and trade markers](docs/screenshots/trade-map-overview.png)
+
+### Decision pipeline and stage funnel
+
+![Trade Map decision timeline and stage funnel](docs/screenshots/trade-map-decisions.png)
+
+### Equity analysis
+
+![Trade Map illustrative equity analysis](docs/screenshots/trade-map-equity.png)
+
+### Trade journal
+
+![Trade Map illustrative trade journal](docs/screenshots/trade-map-trades.png)
+
 
 ## Trade Map GUI
 
