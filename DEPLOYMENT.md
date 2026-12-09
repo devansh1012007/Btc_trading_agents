@@ -27,3 +27,7 @@ The repository has a live execution mode, but release automation does not deploy
 ## Rollback
 
 Pin the prior image tag and configuration. Stop the running container before restoring its registry/database state. Verify the emergency-stop control is active before restarting a paper or live process.
+
+## CI readiness
+
+A live CI run on 2026-12-09 reported type-check and Ruff failures. The reported Mypy findings include missing annotations and untyped return values in state/reporting modules; Ruff reports import-order and unused-import issues across tests. These checks must be resolved and a fresh CI run must pass before creating a release tag. Do not weaken or bypass the checks solely to obtain a green badge.
