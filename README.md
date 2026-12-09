@@ -1,4 +1,4 @@
-# Btc_trading_agents
+# Regime-Aware Bitcoin Trading Research Platform
 
 **A modular, regime-aware, multi-expert BTC trading research platform** —
 built to study adaptive strategy selection, risk-aware execution, and
@@ -8,7 +8,6 @@ experimental outcome this system can measure, not the project's claim.
 [![CI](https://github.com/devansh1012007/Btc_trading_agents/actions/workflows/ci.yml/badge.svg)](https://github.com/devansh1012007/Btc_trading_agents/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
 
 ---
 
@@ -196,8 +195,6 @@ an order and never writes to `data/`. See
 [`docs/explain/trade-map-gui.md`](docs/explain/trade-map-gui.md) and, for what
 it does *not* show, [`docs/limitations.md`](docs/limitations.md).
 
-> Screenshot: run `make trade-map` (synthetic source) and save one to
-> `docs/images/trade_map.png` — none is committed yet.
 
 ## Limitations
 
