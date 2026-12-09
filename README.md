@@ -6,6 +6,7 @@ robustness under changing market conditions. Profitability is one
 experimental outcome this system can measure, not the project's claim.
 
 [![CI](https://github.com/devansh1012007/Btc_trading_agents/actions/workflows/ci.yml/badge.svg)](https://github.com/devansh1012007/Btc_trading_agents/actions/workflows/ci.yml)
+[![Release workflow](https://github.com/devansh1012007/Btc_trading_agents/actions/workflows/.github/workflows/release.yml/badge.svg)](https://github.com/devansh1012007/Btc_trading_agents/actions/workflows/.github/workflows/release.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
