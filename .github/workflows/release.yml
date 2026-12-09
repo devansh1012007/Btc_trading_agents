@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TRADING_MODE: historical
+      TRADING_ENV: paper
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install development dependencies
+        run: |
+          python -m pip install --upgrade pip build
+          python -m pip install -e ".[dev]"
+      - name: Run release quality gates
+        run: |
+          ruff check src/ scripts/ tests/
+          mypy src/state/ src/reporting/
+          mypy src/
+          pytest tests/ -v --cov=src --cov-report=term
+      - name: Build Python distributions
+        run: python -m build --outdir dist
+      - name: Archive reproducibility and operator documentation
+        run: |
+          mkdir -p release-docs
+          cp README.md docs/limitations.md docs/leakage-prevention.md release-docs/
+          tar -czf "dist/btc-trading-research-docs-${GITHUB_REF_NAME}.tar.gz" release-docs
+
+  publish-container:
+    needs: verify-and-package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+      - name: Login to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and publish paper-oriented image
+        run: |
+          IMAGE=ghcr.io/devansh1012007/btc-trading-agents
+          VERSION="${GITHUB_REF_NAME#v}"
+          docker buildx build --platform linux/amd64 --push \
+            -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .
+
+  publish-release:
+    needs: [verify-and-package, publish-container]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade build
+      - run: python -m build --outdir dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "BTC Trading Agents ${GITHUB_REF_NAME}" --generate-notes --verify-tag
