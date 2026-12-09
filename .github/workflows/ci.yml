@@ -59,3 +59,12 @@ jobs:
           name: coverage-report
           path: coverage.xml
           retention-days: 7
+  container-build:
+    name: Build paper-oriented container (no push)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: [lint, typecheck, test]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build runtime image
+        run: docker build --pull -t btc-trading-agents:ci .
