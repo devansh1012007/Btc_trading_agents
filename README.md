@@ -1,5 +1,7 @@
 # Regime-Aware Bitcoin Trading Research Platform
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **A modular, regime-aware, multi-expert BTC trading research platform** —
 built to study adaptive strategy selection, risk-aware execution, and
 robustness under changing market conditions. Profitability is one
@@ -222,6 +224,12 @@ substantial risk of loss; models are trained on historical data and may
 fail in live markets. Never deploy capital you cannot afford to lose.
 Live mode requires explicit double confirmation and is guarded by a
 kill switch (`data/control/EMERGENCY_STOP`) plus persisted circuit breakers.
+
+## License
+
+This project is licensed under the **MIT License**. You may use, modify, distribute, and sublicense the project in accordance with the terms in [`LICENSE`](LICENSE).
+
+Third-party dependencies, model weights, datasets, and other bundled assets may be governed by separate licenses. See their respective notices and terms.
 
 ## Project governance
 
